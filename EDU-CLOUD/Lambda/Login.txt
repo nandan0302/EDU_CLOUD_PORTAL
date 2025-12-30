@@ -1,0 +1,74 @@
+import json
+import pymysql
+import os
+
+def lambda_handler(event, context):
+
+    # ✅ HANDLE CORS PREFLIGHT
+    if event.get("httpMethod") == "OPTIONS":
+        return {
+            "statusCode": 200,
+            "headers": {
+                "Access-Control-Allow-Origin": "*",
+                "Access-Control-Allow-Headers": "Content-Type",
+                "Access-Control-Allow-Methods": "OPTIONS,POST"
+            },
+            "body": ""
+        }
+
+    body = json.loads(event["body"])
+
+    conn = pymysql.connect(
+        host=os.environ['DB_HOST'],
+        user=os.environ['DB_USER'],
+        password=os.environ['DB_PASS'],
+        database=os.environ['DB_NAME'],
+        connect_timeout=5,
+        cursorclass=pymysql.cursors.DictCursor
+    )
+
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT name, email, role FROM users WHERE email=%s AND password=%s AND role=%s",
+            (body['email'], body['password'], body['role'])
+        )
+
+        user = cursor.fetchone()
+
+        if user:
+            return {
+                "statusCode": 200,
+                "headers": {
+                    "Access-Control-Allow-Origin": "*",
+                    "Access-Control-Allow-Headers": "Content-Type",
+                    "Access-Control-Allow-Methods": "OPTIONS,POST"
+                },
+                "body": json.dumps({
+                    "success": True,
+                    "role": user["role"]
+                })
+            }
+        else:
+            return {
+                "statusCode": 401,
+                "headers": {
+                    "Access-Control-Allow-Origin": "*"
+                },
+                "body": json.dumps({
+                    "success": False,
+                    "message": "Invalid credentials"
+                })
+            }
+
+    except Exception as e:
+        return {
+            "statusCode": 500,
+            "headers": {
+                "Access-Control-Allow-Origin": "*"
+            },
+            "body": json.dumps({"error": str(e)})
+        }
+
+    finally:
+        conn.close()

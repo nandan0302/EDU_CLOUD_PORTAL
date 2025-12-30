@@ -1,0 +1,77 @@
+import json
+import pymysql
+import boto3
+import os
+from datetime import datetime
+
+s3 = boto3.client("s3")
+BUCKET = os.environ["ASSIGNMENT_BUCKET"]
+
+def get_db_connection():
+    return pymysql.connect(
+        host=os.environ['DB_HOST'],
+        user=os.environ['DB_USER'],
+        password=os.environ['DB_PASS'],
+        database=os.environ['DB_NAME'],
+        cursorclass=pymysql.cursors.DictCursor,
+        connect_timeout=5
+    )
+
+def lambda_handler(event, context):
+
+    # ✅ CORS preflight
+    if event.get("httpMethod") == "OPTIONS":
+        return {
+            "statusCode": 200,
+            "headers": {
+                "Access-Control-Allow-Origin": "*",
+                "Access-Control-Allow-Headers": "Content-Type",
+                "Access-Control-Allow-Methods": "GET,OPTIONS"
+            },
+            "body": ""
+        }
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT 
+            student_name,
+            student_email,
+            assignment_name,
+            s3_path,
+            uploaded_at
+        FROM assignments
+        ORDER BY uploaded_at DESC
+    """)
+
+    assignments = cursor.fetchall()
+
+    for row in assignments:
+        # format datetime
+        if isinstance(row["uploaded_at"], datetime):
+            row["uploaded_at"] = row["uploaded_at"].strftime("%Y-%m-%d %H:%M:%S")
+
+        # extract S3 key correctly
+        key = row["s3_path"].replace(f"s3://{BUCKET}/", "")
+
+        # generate presigned URL
+        row["download_url"] = s3.generate_presigned_url(
+            "get_object",
+            Params={
+                "Bucket": BUCKET,
+                "Key": key
+            },
+            ExpiresIn=3600
+        )
+
+    cursor.close()
+    conn.close()
+
+    return {
+        "statusCode": 200,
+        "headers": {
+            "Access-Control-Allow-Origin": "*"
+        },
+        "body": json.dumps(assignments)
+    }

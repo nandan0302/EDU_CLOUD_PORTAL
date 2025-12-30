@@ -1,0 +1,5 @@
+mkdir python
+pip install pymysql -t python/
+zip -r pymysql-layer.zip python
+-----------------------------------------------------------------------------------------------
+# COMMAND TO INSTALL PYMYSQL IN CLOUDSHELL

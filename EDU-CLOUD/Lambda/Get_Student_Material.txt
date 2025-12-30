@@ -1,0 +1,73 @@
+import json
+import pymysql
+import os
+import boto3
+from datetime import datetime
+
+s3 = boto3.client("s3")
+BUCKET_NAME = os.environ["BUCKET_NAME"]
+
+def lambda_handler(event, context):
+
+    # ✅ CORS preflight
+    if event.get("httpMethod") == "OPTIONS":
+        return {
+            "statusCode": 200,
+            "headers": {
+                "Access-Control-Allow-Origin": "*",
+                "Access-Control-Allow-Headers": "Content-Type",
+                "Access-Control-Allow-Methods": "OPTIONS,GET"
+            },
+            "body": ""
+        }
+
+    conn = pymysql.connect(
+        host=os.environ['DB_HOST'],
+        user=os.environ['DB_USER'],
+        password=os.environ['DB_PASS'],
+        database=os.environ['DB_NAME'],
+        cursorclass=pymysql.cursors.DictCursor
+    )
+
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT trainer_email, material_name, s3_path, uploaded_at
+        FROM materials
+        ORDER BY uploaded_at DESC
+    """)
+
+    materials = cursor.fetchall()
+
+    # ✅ LOOP — EVERYTHING INDENTED
+    for row in materials:
+
+        # format date
+        if isinstance(row.get("uploaded_at"), datetime):
+            row["uploaded_at"] = row["uploaded_at"].strftime("%Y-%m-%d %H:%M:%S")
+
+        s3_key = row.get("s3_path")
+
+        if not s3_key:
+            row["download_url"] = ""
+            continue
+
+        # generate presigned URL
+        row["download_url"] = s3.generate_presigned_url(
+            "get_object",
+            Params={
+                "Bucket": BUCKET_NAME,
+                "Key": s3_key
+            },
+            ExpiresIn=3600
+        )
+
+    cursor.close()
+    conn.close()
+
+    return {
+        "statusCode": 200,
+        "headers": {
+            "Access-Control-Allow-Origin": "*"
+        },
+        "body": json.dumps(materials)
+    }

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT SkillNest | Secure Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="view-index" class="view-layer">
+        <div class="main-card">
+            <img src="itsnlogo2-YZ9jyyn7rnFboo19.avif" class="logo-main" alt="IT SkillNest">
+            <h1>IT SkillNest Portal</h1>
+            <p>Select your portal to continue</p>
+            <div class="role-grid">
+                <button class="btn-role" onclick="showAuth('Student')">Student Portal</button>
+                <button class="btn-role" onclick="showAuth('Trainer')">Trainer Portal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-auth" class="view-layer hidden">
+        <div class="main-card">
+            <button class="btn-back" onclick="showView('view-index')">← Back</button>
+            <h2 id="auth-title">Access Portal</h2>
+            <div class="tab-switcher">
+                <button id="tab-login" class="active" onclick="toggleAuthMode('login')">Login</button>
+                <button id="tab-reg" onclick="toggleAuthMode('reg')">Register</button>
+            </div>
+            <div class="form-inputs">
+                <div id="reg-fields" class="hidden">
+                    <input type="text" id="reg-name" placeholder="Full Name">
+                </div>
+                <input type="email" id="auth-email" placeholder="Email Address">
+                <input type="password" id="auth-pass" placeholder="Password">
+                <button class="btn-primary" onclick="handleAuthSubmit()">Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <main id="view-dashboard" class="portal-layout hidden">
+        <aside class="sidebar">
+            <img src="itsnlogo2-YZ9jyyn7rnFboo19.avif" class="logo-side" alt="IT SkillNest">
+            <nav>
+                <div class="nav-active">File Repository</div>
+            </nav>
+            <button class="logout-btn" onclick="logout()">Secure Logout</button>
+        </aside>
+
+        <section class="main-body">
+            <header>
+                <h2 id="welcome-msg">Dashboard</h2>
+                <span id="role-tag" class="badge">Role</span>
+            </header>
+
+            <div class="panel">
+                <h3>Document Upload</h3>
+                <div class="upload-controls">
+                    <input type="file" id="fileInput">
+                    <button class="btn-primary" onclick="uploadFile()">Upload Material</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Shared Files</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Owner</th>
+                            <th>Timestamp</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fileContainer"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

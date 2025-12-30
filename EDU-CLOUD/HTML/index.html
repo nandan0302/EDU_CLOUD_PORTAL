@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login / Register</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5" style="max-width:450px">
+  <div class="card p-4 shadow">
+    <h4 class="text-center mb-3">User Login</h4>
+
+    <input class="form-control mb-2" id="email" placeholder="Email">
+    <input class="form-control mb-2" id="password" type="password" placeholder="Password">
+
+    <select class="form-control mb-3" id="role">
+      <option value="student">Student</option>
+      <option value="trainer">Trainer</option>
+    </select>
+
+    <button class="btn btn-primary w-100" onclick="login()">Login</button>
+
+    <hr>
+
+    <h5 class="text-center">Register</h5>
+
+    <input class="form-control mb-2" id="name" placeholder="Name">
+    <input class="form-control mb-2" id="regEmail" placeholder="Email">
+    <input class="form-control mb-2" id="regPassword" type="password" placeholder="Password">
+
+    <select class="form-control mb-3" id="regRole">
+      <option value="student">Student</option>
+      <option value="trainer">Trainer</option>
+    </select>
+
+    <button class="btn btn-success w-100" onclick="register()">Register</button>
+  </div>
+</div>
+
+<script>
+const API = "https://piq12qb7s8.execute-api.ap-south-1.amazonaws.com/prod";
+
+async function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const role = document.getElementById("role").value;
+
+  const res = await fetch(`${API}/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, role })
+  });
+
+  const data = await res.json();
+
+  if (res.status === 200 && data.success) {
+    localStorage.setItem("user", JSON.stringify({ email, role }));
+    window.location.href = role === "student" ? "student.html" : "trainer.html";
+  } else {
+    alert("❌ Invalid login");
+  }
+}
+
+async function register(){
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("regEmail").value;
+  const password = document.getElementById("regPassword").value;
+  const role = document.getElementById("regRole").value;
+
+  const res = await fetch(`${API}/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password, role })
+  });
+
+  if(res.status === 200){
+    alert("Registered successfully. Please login.");
+  } else {
+    alert("Registration failed");
+  }
+}
+
+</script>
+
+</body>
+</html>

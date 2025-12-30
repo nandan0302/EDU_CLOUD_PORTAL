@@ -1,0 +1,46 @@
+:root {
+    --navy: #000c1f;
+    --navy-light: #001a3d;
+    --yellow: #f1b217;
+    --white: #ffffff;
+}
+
+body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--navy); color: var(--white); overflow-x: hidden; }
+.hidden { display: none !important; }
+
+/* View Layers */
+.view-layer { height: 100vh; display: flex; justify-content: center; align-items: center; background: radial-gradient(circle, #001a3d, #000814); }
+
+.main-card { 
+    background: var(--navy-light); padding: 40px; border-radius: 15px; 
+    border: 1px solid rgba(255,255,255,0.1); width: 400px; text-align: center;
+}
+
+.logo-main { width: 100%; max-width: 280px; margin-bottom: 25px; }
+
+/* Buttons & Inputs */
+.btn-role { 
+    width: 100%; padding: 15px; margin: 10px 0; border: 1px solid var(--yellow);
+    background: transparent; color: var(--yellow); font-weight: bold; cursor: pointer; border-radius: 5px;
+}
+.btn-role:hover { background: var(--yellow); color: var(--navy); }
+
+.tab-switcher { display: flex; margin-bottom: 20px; border-bottom: 1px solid #333; }
+.tab-switcher button { flex: 1; padding: 10px; background: none; border: none; color: #777; cursor: pointer; }
+.tab-switcher button.active { color: var(--yellow); border-bottom: 2px solid var(--yellow); }
+
+input { width: 100%; padding: 12px; margin: 8px 0; background: #000; border: 1px solid #333; color: white; border-radius: 5px; box-sizing: border-box; }
+.btn-primary { background: var(--yellow); color: var(--navy); border: none; padding: 12px; font-weight: bold; cursor: pointer; width: 100%; border-radius: 5px; margin-top: 10px; }
+.btn-back { background: none; border: none; color: var(--yellow); cursor: pointer; float: left; margin-bottom: 10px; }
+
+/* Dashboard */
+.portal-layout { display: grid; grid-template-columns: 260px 1fr; height: 100vh; }
+.sidebar { background: #000814; padding: 25px; border-right: 1px solid #111; display: flex; flex-direction: column; }
+.logo-side { width: 100%; margin-bottom: 40px; }
+.main-body { padding: 40px; overflow-y: auto; }
+.panel { background: var(--navy-light); padding: 25px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #222; }
+
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, td { padding: 15px; text-align: left; border-bottom: 1px solid #111; }
+.badge { background: var(--yellow); color: black; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: 10px; }
+.logout-btn { margin-top: auto; background: #d9534f; color: white; border: none; padding: 10px; cursor: pointer; border-radius: 5px; }

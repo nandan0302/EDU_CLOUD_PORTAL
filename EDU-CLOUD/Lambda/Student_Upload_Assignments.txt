@@ -1,0 +1,89 @@
+import json
+import boto3
+import pymysql
+import base64
+import os
+import uuid
+from datetime import datetime
+
+s3 = boto3.client('s3')
+
+def lambda_handler(event, context):
+
+    # -------- Parse body safely --------
+    if 'body' in event and event['body']:
+        body = json.loads(event['body'])
+    else:
+        body = event
+
+    # -------- Validate required fields --------
+    required_fields = ['student_name', 'student_email', 'assignment_name', 'file']
+    for field in required_fields:
+        if field not in body:
+            return {
+                "statusCode": 400,
+                "headers": {
+                    "Access-Control-Allow-Origin": "*",
+                    "Access-Control-Allow-Headers": "*",
+                    "Access-Control-Allow-Methods": "*"
+                },
+                "body": json.dumps({"error": f"Missing field: {field}"})
+            }
+
+    student_name = body['student_name']
+    student_email = body['student_email']
+    assignment_name = body['assignment_name']
+    file_content = base64.b64decode(body['file'])
+
+    # -------- Generate UNIQUE S3 key --------
+    unique_id = str(uuid.uuid4())
+    timestamp = datetime.utcnow().strftime('%Y%m%d%H%M%S')
+    bucket = os.environ['ASSIGNMENT_BUCKET']
+
+    s3_key = f"{student_email}/{timestamp}_{unique_id}_{assignment_name}"
+
+    # -------- Upload to S3 --------
+    s3.put_object(
+        Bucket=bucket,
+        Key=s3_key,
+        Body=file_content
+    )
+
+    # -------- DB Connection (INSIDE handler – GOOD) --------
+    conn = pymysql.connect(
+        host=os.environ['DB_HOST'],
+        user=os.environ['DB_USER'],
+        password=os.environ['DB_PASS'],
+        database=os.environ['DB_NAME'],
+        connect_timeout=5
+    )
+
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        INSERT INTO assignments
+        (student_name, student_email, assignment_name, s3_path)
+        VALUES (%s, %s, %s, %s)
+        """,
+        (
+            student_name,
+            student_email,
+            assignment_name,
+            f"s3://{bucket}/{s3_key}"
+        )
+    )
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    # -------- SUCCESS RESPONSE WITH CORS --------
+    return {
+        "statusCode": 200,
+        "headers": {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Headers": "*",
+            "Access-Control-Allow-Methods": "*"
+        },
+        "body": json.dumps({"message": "Assignment uploaded successfully"})
+    }
